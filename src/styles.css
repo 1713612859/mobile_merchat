@@ -147,24 +147,45 @@ button {
 }
 
 .login-method-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  padding: 4px;
+  border: 1px solid #fed7aa;
+  border-radius: 999px;
+  background: #fff7ed;
+}
+
+.login-method-slider {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: #ffedd5;
+  box-shadow: 0 6px 14px rgba(234, 88, 12, 0.12);
+  transition: transform 0.22s ease;
+  will-change: transform;
+}
+
+.login-method-tabs.account-active .login-method-slider {
+  transform: translateX(100%);
 }
 
 .login-method-tabs button {
   height: 34px;
-  border: 1px solid #fed7aa;
+  position: relative;
+  z-index: 1;
+  border: 0;
   border-radius: 999px;
-  background: #fff7ed;
+  background: transparent;
   color: #9a3412;
   font-size: 12px;
   font-weight: 800;
 }
 
 .login-method-tabs button.active {
-  border-color: #ea580c;
-  background: #ffedd5;
   color: #c2410c;
 }
 

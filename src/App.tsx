@@ -187,7 +187,8 @@ function LoginScreen({ onNavigate }: { onNavigate: Navigate }) {
       <h1>PPPOS 商家端</h1>
       <p>移动查看经营状态，快速处理门店事务。</p>
       <div className="login-card">
-        <div className="login-method-tabs" role="tablist" aria-label="登录方式">
+        <div className={isAccountLogin ? "login-method-tabs account-active" : "login-method-tabs"} role="tablist" aria-label="登录方式">
+          <span className="login-method-slider" aria-hidden="true" />
           <button
             className={loginMethod === "mobile" ? "active" : ""}
             type="button"
