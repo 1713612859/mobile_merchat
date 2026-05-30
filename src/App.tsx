@@ -116,10 +116,12 @@ function App() {
               onNavigate={setScreen}
               selectedDate={selectedDate}
               selectedDateLabel={selectedDateMeta.label}
+              store={selectedStore}
               storeFactor={selectedStore.factor}
               reportPeriod={reportPeriod}
               onReportPeriodChange={setReportPeriod}
               onOpenDatePicker={() => setIsDatePickerOpen(true)}
+              onOpenStorePicker={() => setIsStorePickerOpen(true)}
             />
           )}
           {screen === "profile" && (
@@ -504,18 +506,22 @@ function ReportsScreen({
   onNavigate,
   selectedDate,
   selectedDateLabel,
+  store,
   storeFactor,
   reportPeriod,
   onReportPeriodChange,
   onOpenDatePicker,
+  onOpenStorePicker,
 }: {
   onNavigate: Navigate;
   selectedDate: DateKey;
   selectedDateLabel: string;
+  store: (typeof stores)[number];
   storeFactor: number;
   reportPeriod: ReportPeriod;
   onReportPeriodChange: (period: ReportPeriod) => void;
   onOpenDatePicker: () => void;
+  onOpenStorePicker: () => void;
 }) {
   const reportData = scaleReportData(reportsByDate[selectedDate][reportPeriod], storeFactor);
   const [showAllCategories, setShowAllCategories] = useState(false);
@@ -525,6 +531,14 @@ function ReportsScreen({
 
   return (
     <DetailPage title="经营报表" onBack={() => onNavigate("dashboard")} testId="reports-screen">
+      <button className="store-switch-card compact" type="button" onClick={onOpenStorePicker} data-testid="store-trigger-reports">
+        <StoreIcon size={17} />
+        <div>
+          <strong>{store.name}</strong>
+          <span>{store.location} · {store.status}</span>
+        </div>
+        <ChevronRight size={18} />
+      </button>
       <button className="report-date-card" type="button" onClick={onOpenDatePicker} data-testid="report-date-trigger">
         <div>
           <span>报表日期</span>
