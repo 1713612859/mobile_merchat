@@ -518,7 +518,7 @@ function ReportsScreen({
   onOpenDatePicker: () => void;
 }) {
   const reportData = scaleReportData(reportsByDate[selectedDate][reportPeriod], storeFactor);
-  const linePoints = buildLineChartPoints(reportData.bars);
+  const linePoints = buildLineChartPoints(reportData.salesTrend);
   const areaPoints = `0,132 ${linePoints} 300,132`;
 
   return (
@@ -552,7 +552,7 @@ function ReportsScreen({
       </div>
       <div className="chart-card" data-testid="report-chart">
         <div className="line-chart">
-          <svg viewBox="0 0 300 150" role="img" aria-label="经营趋势折线图">
+          <svg viewBox="0 0 300 150" role="img" aria-label="销售金额趋势折线图">
             <defs>
               <linearGradient id="lineArea" x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0%" stopColor="#fb923c" stopOpacity="0.3" />
@@ -566,14 +566,15 @@ function ReportsScreen({
             </g>
             <polygon className="line-area" points={areaPoints} />
             <polyline className="trend-line" points={linePoints} />
-            {reportData.bars.map((value, index) => {
-              const { x, y } = getLineChartPoint(value, index, reportData.bars.length);
+            {reportData.salesTrend.map((value, index) => {
+              const { x, y } = getLineChartPoint(value, index, reportData.salesTrend);
               const labelY = Math.max(14, y - 15);
+              const label = formatCompactPeso(value);
               return (
                 <g className="trend-point-group" data-point-value={value} key={`${value}-${index}`}>
-                  <rect className="trend-label-bg" height="18" rx="9" width="34" x={x - 17} y={labelY - 13} />
+                  <rect className="trend-label-bg" height="18" rx="9" width="46" x={x - 23} y={labelY - 13} />
                   <text className="trend-label" textAnchor="middle" x={x} y={labelY}>
-                    {value}
+                    {label}
                   </text>
                   <circle className="trend-point" cx={x} cy={y} r="4.5" />
                 </g>
@@ -581,9 +582,9 @@ function ReportsScreen({
             })}
           </svg>
           <div className="line-chart-labels">
-            <span>低</span>
-            <span>趋势</span>
-            <span>高</span>
+            <span>低销售额</span>
+            <span>金额趋势</span>
+            <span>高销售额</span>
           </div>
         </div>
       </div>
@@ -600,22 +601,34 @@ function ReportsScreen({
   );
 }
 
-function getLineChartPoint(value: number, index: number, total: number) {
+function getLineChartPoint(value: number, index: number, values: number[]) {
   const chartWidth = 300;
   const topPadding = 18;
   const chartHeight = 114;
+  const total = values.length;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const normalized = (value - min) / range;
   const x = total <= 1 ? chartWidth / 2 : (index / (total - 1)) * chartWidth;
-  const y = topPadding + chartHeight - (value / 100) * chartHeight;
+  const y = topPadding + chartHeight - normalized * chartHeight;
   return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) };
 }
 
 function buildLineChartPoints(values: number[]) {
   return values
     .map((value, index) => {
-      const point = getLineChartPoint(value, index, values.length);
+      const point = getLineChartPoint(value, index, values);
       return `${point.x},${point.y}`;
     })
     .join(" ");
+}
+
+function formatCompactPeso(value: number) {
+  if (value >= 1000) {
+    return `₱${Number((value / 1000).toFixed(1))}k`;
+  }
+  return `₱${Math.round(value)}`;
 }
 
 function ProfileScreen({
@@ -868,7 +881,7 @@ function scaleReportData(data: (typeof reportsByDate)[DateKey][ReportPeriod], fa
     amount: formatMoney(parseMoney(data.amount) * factor),
     transactionCount: Math.max(1, Math.round(data.transactionCount * factor)),
     avgTicket: Math.max(1, Math.round(data.avgTicket * (0.96 + factor * 0.04))),
-    bars: data.bars.map((bar) => Math.max(18, Math.round(bar * (0.78 + factor * 0.22)))),
+    salesTrend: data.salesTrend.map((amount) => Number((amount * factor).toFixed(2))),
   };
 }
 

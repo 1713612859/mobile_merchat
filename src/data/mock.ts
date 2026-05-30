@@ -217,7 +217,7 @@ const reportData = {
     amount: "12,846.50",
     transactionCount: 86,
     avgTicket: 149,
-    bars: [46, 62, 54, 78, 66, 88, 74],
+    salesTrend: [1840, 2260, 1980, 2660, 2340, 3120, 2646.5],
     categories: [
       { name: "即饮咖啡", value: "28%" },
       { name: "鲜食便当", value: "23%" },
@@ -228,7 +228,7 @@ const reportData = {
     amount: "82,468.30",
     transactionCount: 548,
     avgTicket: 151,
-    bars: [58, 72, 64, 82, 77, 92, 86],
+    salesTrend: [9800, 11240, 10360, 12880, 11940, 14220, 12028.3],
     categories: [
       { name: "鲜食便当", value: "31%" },
       { name: "即饮咖啡", value: "26%" },
@@ -239,7 +239,7 @@ const reportData = {
     amount: "326,914.80",
     transactionCount: 2164,
     avgTicket: 151,
-    bars: [42, 55, 68, 73, 81, 76, 90],
+    salesTrend: [38200, 43600, 49200, 50800, 55600, 53200, 47314.8],
     categories: [
       { name: "日用百货", value: "25%" },
       { name: "即饮咖啡", value: "24%" },
@@ -257,21 +257,21 @@ export const reportsByDate: Record<DateKey, Record<ReportPeriod, typeof reportDa
           amount: scaleAmount(reportData.day.amount, 1 - dateIndex * 0.035),
           transactionCount: Math.max(1, reportData.day.transactionCount - dateIndex * 5),
           avgTicket: reportData.day.avgTicket + (dateIndex % 3),
-          bars: reportData.day.bars.map((bar, index) => Math.max(24, bar - dateIndex * 3 + (index % 2) * 4)),
+          salesTrend: reportData.day.salesTrend.map((amount, index) => scaleNumber(amount, 1 - dateIndex * 0.035 + (index % 2) * 0.015)),
           categories: reportData.day.categories,
         },
         week: {
           amount: scaleAmount(reportData.week.amount, 1 - dateIndex * 0.025),
           transactionCount: Math.max(1, reportData.week.transactionCount - dateIndex * 18),
           avgTicket: reportData.week.avgTicket + (dateIndex % 2),
-          bars: reportData.week.bars.map((bar, index) => Math.max(24, bar - dateIndex * 2 + (index % 3) * 3)),
+          salesTrend: reportData.week.salesTrend.map((amount, index) => scaleNumber(amount, 1 - dateIndex * 0.025 + (index % 3) * 0.01)),
           categories: reportData.week.categories,
         },
         month: {
           amount: scaleAmount(reportData.month.amount, 1 - dateIndex * 0.015),
           transactionCount: Math.max(1, reportData.month.transactionCount - dateIndex * 42),
           avgTicket: reportData.month.avgTicket + (dateIndex % 4),
-          bars: reportData.month.bars.map((bar, index) => Math.max(24, bar - dateIndex + (index % 2) * 2)),
+          salesTrend: reportData.month.salesTrend.map((amount, index) => scaleNumber(amount, 1 - dateIndex * 0.015 + (index % 2) * 0.008)),
           categories: reportData.month.categories,
         },
       },
@@ -290,4 +290,8 @@ function scaleAmount(amount: string, factor: number) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(numeric * factor);
+}
+
+function scaleNumber(value: number, factor: number) {
+  return Number((value * factor).toFixed(2));
 }
