@@ -196,10 +196,6 @@ function LoginScreen({ onNavigate }: { onNavigate: Navigate }) {
           Login
         </button>
       </div>
-      <div className="store-strip">
-        <Store size={18} />
-        <span>{stores.length} 家门店 · 默认进入南山科技园店</span>
-      </div>
     </div>
   );
 }
