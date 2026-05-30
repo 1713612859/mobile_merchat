@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import ppposLogo from "./assets/pppos-logo.svg";
 import {
   dashboardByDate,
   dateOptions,
@@ -178,7 +179,7 @@ function LoginScreen({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <div className="login-screen">
       <div className="brand-mark">
-        <Store size={34} />
+        <img src={ppposLogo} alt="PPPOS" />
       </div>
       <h1>PPPOS 商家端</h1>
       <p>移动查看经营状态，快速处理门店事务。</p>
