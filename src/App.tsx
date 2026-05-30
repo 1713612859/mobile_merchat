@@ -457,15 +457,15 @@ function ReportsScreen({
             <polyline className="trend-line" points={linePoints} />
             {reportData.bars.map((value, index) => {
               const { x, y } = getLineChartPoint(value, index, reportData.bars.length);
+              const labelY = Math.max(14, y - 15);
               return (
-                <circle
-                  className="trend-point"
-                  cx={x}
-                  cy={y}
-                  data-point-value={value}
-                  key={`${value}-${index}`}
-                  r="4.5"
-                />
+                <g className="trend-point-group" data-point-value={value} key={`${value}-${index}`}>
+                  <rect className="trend-label-bg" height="18" rx="9" width="34" x={x - 17} y={labelY - 13} />
+                  <text className="trend-label" textAnchor="middle" x={x} y={labelY}>
+                    {value}
+                  </text>
+                  <circle className="trend-point" cx={x} cy={y} r="4.5" />
+                </g>
               );
             })}
           </svg>

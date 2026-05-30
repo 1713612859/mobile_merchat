@@ -663,6 +663,19 @@ em {
   stroke-width: 3;
 }
 
+.trend-label-bg {
+  fill: #fff7ed;
+  stroke: rgba(234, 88, 12, 0.22);
+  stroke-width: 1;
+}
+
+.trend-label {
+  fill: #9a3412;
+  font-size: 10px;
+  font-weight: 850;
+  dominant-baseline: central;
+}
+
 .line-chart-labels {
   display: flex;
   justify-content: space-between;
