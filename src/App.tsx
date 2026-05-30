@@ -190,7 +190,7 @@ function LoginScreen({ onNavigate }: { onNavigate: Navigate }) {
           <input value="862940" readOnly />
         </label>
         <button className="primary-button" type="button" onClick={() => onNavigate("dashboard")}>
-          进入经营驾驶舱
+          Login
         </button>
       </div>
       <div className="store-strip">
