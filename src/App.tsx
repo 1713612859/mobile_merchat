@@ -518,6 +518,8 @@ function ReportsScreen({
   onOpenDatePicker: () => void;
 }) {
   const reportData = scaleReportData(reportsByDate[selectedDate][reportPeriod], storeFactor);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const visibleCategories = showAllCategories ? reportData.categories : reportData.categories.slice(0, 3);
   const linePoints = buildLineChartPoints(reportData.salesTrend);
   const areaPoints = `0,132 ${linePoints} 300,132`;
 
@@ -589,8 +591,13 @@ function ReportsScreen({
         </div>
       </div>
       <section className="panel">
-        <h2>品类排行</h2>
-        {reportData.categories.map((item) => (
+        <div className="section-title">
+          <h2>品类排行</h2>
+          <button type="button" onClick={() => setShowAllCategories((value) => !value)} data-testid="category-expand">
+            {showAllCategories ? "收起" : `展开 ${reportData.categories.length - 3} 项`}
+          </button>
+        </div>
+        {visibleCategories.map((item) => (
           <div className="summary-row" key={item.name}>
             <span>{item.name}</span>
             <strong>{item.value}</strong>

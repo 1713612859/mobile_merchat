@@ -222,6 +222,9 @@ const reportData = {
       { name: "即饮咖啡", value: "28%" },
       { name: "鲜食便当", value: "23%" },
       { name: "日用百货", value: "18%" },
+      { name: "乳品饮料", value: "12%" },
+      { name: "休闲零食", value: "9%" },
+      { name: "家庭清洁", value: "6%" },
     ],
   },
   week: {
@@ -233,6 +236,9 @@ const reportData = {
       { name: "鲜食便当", value: "31%" },
       { name: "即饮咖啡", value: "26%" },
       { name: "乳品饮料", value: "17%" },
+      { name: "日用百货", value: "11%" },
+      { name: "休闲零食", value: "8%" },
+      { name: "个人护理", value: "5%" },
     ],
   },
   month: {
@@ -244,6 +250,9 @@ const reportData = {
       { name: "日用百货", value: "25%" },
       { name: "即饮咖啡", value: "24%" },
       { name: "鲜食便当", value: "21%" },
+      { name: "乳品饮料", value: "13%" },
+      { name: "休闲零食", value: "10%" },
+      { name: "家庭清洁", value: "7%" },
     ],
   },
 };
