@@ -551,6 +551,33 @@ em {
   font-size: 13px;
 }
 
+.search-box input {
+  min-width: 0;
+  height: auto;
+  flex: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #261b12;
+  outline: 0;
+}
+
+.search-box input::placeholder {
+  color: #9a3412;
+}
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  border: 1px dashed #fed7aa;
+  border-radius: 18px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 13px;
+  font-weight: 750;
+}
+
 .member-card,
 .profile-card {
   justify-content: flex-start;
@@ -747,6 +774,22 @@ em {
 
 .bottom-nav .active {
   color: #ea580c;
+}
+
+.notice-toast {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 88px;
+  z-index: 30;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: rgba(59, 47, 47, 0.94);
+  color: #fffaf3;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 14px 32px rgba(38, 27, 18, 0.24);
 }
 
 .date-picker-layer {

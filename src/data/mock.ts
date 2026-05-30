@@ -135,11 +135,21 @@ export const order = {
   ],
 };
 
+export type InventoryStatus = "low" | "expiring" | "out";
+
+export const inventoryFilters: Array<{ key: InventoryStatus; label: string }> = [
+  { key: "low", label: "低库存" },
+  { key: "expiring", label: "临期" },
+  { key: "out", label: "缺货" },
+];
+
 export const inventoryAlerts = [
-  { name: "冷萃咖啡 330ml", stock: 8, safe: 30, tag: "低库存" },
-  { name: "全麦三明治", stock: 5, safe: 24, tag: "今日热销" },
-  { name: "鲜牛奶 950ml", stock: 12, safe: 36, tag: "临期关注" },
-  { name: "抽纸 3 包装", stock: 9, safe: 28, tag: "补货建议" },
+  { name: "冷萃咖啡 330ml", stock: 8, safe: 30, tag: "低库存", status: "low" },
+  { name: "全麦三明治", stock: 5, safe: 24, tag: "今日热销", status: "low" },
+  { name: "鲜牛奶 950ml", stock: 12, safe: 36, tag: "临期关注", status: "expiring" },
+  { name: "酸奶杯 180g", stock: 18, safe: 20, tag: "明日到期", status: "expiring" },
+  { name: "抽纸 3 包装", stock: 0, safe: 28, tag: "已缺货", status: "out" },
+  { name: "矿泉水 550ml", stock: 0, safe: 48, tag: "补货建议", status: "out" },
 ];
 
 export const products = [
@@ -165,6 +175,8 @@ export const messages = [
   { title: "日报已生成", desc: "昨日经营日报可查看", time: "09:05", category: "系统" },
   { title: "会员增长", desc: "今日新增会员 18 人", time: "08:42", category: "经营" },
 ];
+
+export const messageFilters = ["全部", "预警", "审核"] as const;
 
 const reportData = {
   day: {

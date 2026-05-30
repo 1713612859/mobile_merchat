@@ -23,7 +23,9 @@ import {
   dashboardByDate,
   dateOptions,
   inventoryAlerts,
+  inventoryFilters,
   member,
+  messageFilters,
   messages,
   order,
   products,
@@ -33,6 +35,7 @@ import {
   store,
   workbenchItems,
   type DateKey,
+  type InventoryStatus,
   type ReportPeriod,
 } from "./data/mock";
 
@@ -49,6 +52,8 @@ type Screen =
   | "profile";
 
 type Navigate = (screen: Screen) => void;
+type Notice = (message: string) => void;
+type MessageFilter = (typeof messageFilters)[number];
 
 const mainScreens: Screen[] = ["dashboard", "workbench", "messages", "profile"];
 
@@ -64,8 +69,13 @@ function App() {
   const [selectedDate, setSelectedDate] = useState<DateKey>("2026-05-30");
   const [reportPeriod, setReportPeriod] = useState<ReportPeriod>("day");
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const showNav = screen !== "login";
   const selectedDateMeta = dateOptions.find((option) => option.key === selectedDate) ?? dateOptions[0];
+  const showNotice: Notice = (message) => {
+    setNotice(message);
+    window.setTimeout(() => setNotice(null), 1800);
+  };
 
   return (
     <main className="page">
@@ -83,8 +93,8 @@ function App() {
           )}
           {screen === "workbench" && <WorkbenchScreen onNavigate={setScreen} />}
           {screen === "order" && <OrderDetailScreen onNavigate={setScreen} />}
-          {screen === "inventory" && <InventoryAlertScreen onNavigate={setScreen} />}
-          {screen === "products" && <ProductManagementScreen onNavigate={setScreen} />}
+          {screen === "inventory" && <InventoryAlertScreen onNavigate={setScreen} onNotice={showNotice} />}
+          {screen === "products" && <ProductManagementScreen onNavigate={setScreen} onNotice={showNotice} />}
           {screen === "member" && <MemberDetailScreen onNavigate={setScreen} />}
           {screen === "messages" && <MessageCenterScreen onNavigate={setScreen} />}
           {screen === "reports" && (
@@ -97,7 +107,7 @@ function App() {
               onOpenDatePicker={() => setIsDatePickerOpen(true)}
             />
           )}
-          {screen === "profile" && <ProfileScreen onNavigate={setScreen} />}
+          {screen === "profile" && <ProfileScreen onNavigate={setScreen} onNotice={showNotice} />}
         </div>
         {showNav && <BottomNav active={screen} onNavigate={setScreen} />}
         {isDatePickerOpen && (
@@ -110,6 +120,7 @@ function App() {
             onClose={() => setIsDatePickerOpen(false)}
           />
         )}
+        {notice && <NoticeToast message={notice} />}
       </section>
     </main>
   );
@@ -303,43 +314,62 @@ function OrderDetailScreen({ onNavigate }: { onNavigate: Navigate }) {
   );
 }
 
-function InventoryAlertScreen({ onNavigate }: { onNavigate: Navigate }) {
+function InventoryAlertScreen({ onNavigate, onNotice }: { onNavigate: Navigate; onNotice: Notice }) {
+  const [activeFilter, setActiveFilter] = useState<InventoryStatus>("low");
+  const visibleAlerts = inventoryAlerts.filter((item) => item.status === activeFilter);
+
   return (
     <DetailPage title="库存预警" onBack={() => onNavigate("dashboard")}>
       <div className="tabs">
-        <button className="active" type="button">低库存</button>
-        <button type="button">临期</button>
-        <button type="button">缺货</button>
+        {inventoryFilters.map((filter) => (
+          <button
+            className={activeFilter === filter.key ? "active" : ""}
+            key={filter.key}
+            type="button"
+            onClick={() => setActiveFilter(filter.key)}
+          >
+            {filter.label}
+          </button>
+        ))}
       </div>
-      {inventoryAlerts.map((item) => (
-        <div className="list-card" key={item.name}>
+      {visibleAlerts.map((item) => (
+        <button className="list-card list-button" key={item.name} type="button" onClick={() => onNotice(`${item.name} 已加入补货处理`)}>
           <div>
             <strong>{item.name}</strong>
             <span>当前 {item.stock} · 安全库存 {item.safe}</span>
           </div>
           <em>{item.tag}</em>
-        </div>
+        </button>
       ))}
     </DetailPage>
   );
 }
 
-function ProductManagementScreen({ onNavigate }: { onNavigate: Navigate }) {
+function ProductManagementScreen({ onNavigate, onNotice }: { onNavigate: Navigate; onNotice: Notice }) {
+  const [query, setQuery] = useState("");
+  const visibleProducts = products.filter((item) => item.name.includes(query.trim()));
+
   return (
     <DetailPage title="商品管理" onBack={() => onNavigate("workbench")} testId="products-screen">
-      <div className="search-box">
+      <label className="search-box">
         <Search size={18} />
-        <span>搜索商品名称 / 条码</span>
-      </div>
-      {products.map((item) => (
-        <div className="list-card product-row" key={item.name}>
+        <input
+          aria-label="搜索商品名称或条码"
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="搜索商品名称 / 条码"
+          value={query}
+        />
+      </label>
+      {visibleProducts.map((item) => (
+        <button className="list-card list-button product-row" key={item.name} type="button" onClick={() => onNotice(`${item.name} 已选中`)}>
           <div>
             <strong>{item.name}</strong>
             <span>库存 {item.stock} · {item.status}</span>
           </div>
           <b>¥{item.price}</b>
-        </div>
+        </button>
       ))}
+      {visibleProducts.length === 0 && <div className="empty-state">没有匹配商品</div>}
     </DetailPage>
   );
 }
@@ -372,15 +402,25 @@ function MemberDetailScreen({ onNavigate }: { onNavigate: Navigate }) {
 }
 
 function MessageCenterScreen({ onNavigate }: { onNavigate: Navigate }) {
+  const [activeFilter, setActiveFilter] = useState<MessageFilter>("全部");
+  const visibleMessages = messages.filter((item) => activeFilter === "全部" || item.category === activeFilter);
+
   return (
     <section data-testid="messages-screen">
       <Header title="消息中心" subtitle="预警、审核、系统通知" />
       <div className="tabs">
-        <button className="active" type="button">全部</button>
-        <button type="button">预警</button>
-        <button type="button">审核</button>
+        {messageFilters.map((filter) => (
+          <button
+            className={activeFilter === filter ? "active" : ""}
+            key={filter}
+            type="button"
+            onClick={() => setActiveFilter(filter)}
+          >
+            {filter}
+          </button>
+        ))}
       </div>
-      {messages.map((item) => (
+      {visibleMessages.map((item) => (
         <button
           className="message-card"
           key={item.title}
@@ -395,6 +435,7 @@ function MessageCenterScreen({ onNavigate }: { onNavigate: Navigate }) {
           <time>{item.time}</time>
         </button>
       ))}
+      {visibleMessages.length === 0 && <div className="empty-state">暂无消息</div>}
     </section>
   );
 }
@@ -515,7 +556,7 @@ function buildLineChartPoints(values: number[]) {
     .join(" ");
 }
 
-function ProfileScreen({ onNavigate }: { onNavigate: Navigate }) {
+function ProfileScreen({ onNavigate, onNotice }: { onNavigate: Navigate; onNotice: Notice }) {
   return (
     <section data-testid="profile-screen">
       <Header title="我的" subtitle={store.owner} />
@@ -526,13 +567,13 @@ function ProfileScreen({ onNavigate }: { onNavigate: Navigate }) {
           <span>{store.location}</span>
         </div>
       </div>
-      <div className="list-card">
+      <button className="list-card list-button" type="button" onClick={() => onNotice("营业时间设置已打开")}>
         <div>
           <strong>营业时间</strong>
           <span>{store.openTime}</span>
         </div>
         <ChevronRight size={16} />
-      </div>
+      </button>
       <button className="list-card list-button" type="button" onClick={() => onNavigate("reports")}>
         <div>
           <strong>经营报表</strong>
@@ -540,13 +581,13 @@ function ProfileScreen({ onNavigate }: { onNavigate: Navigate }) {
         </div>
         <LineChart size={18} />
       </button>
-      <div className="list-card">
+      <button className="list-card list-button" type="button" onClick={() => onNotice("系统设置入口已打开")}>
         <div>
           <strong>系统设置</strong>
           <span>账号、权限、打印机</span>
         </div>
         <Settings size={18} />
-      </div>
+      </button>
     </section>
   );
 }
@@ -647,6 +688,14 @@ function DatePickerSheet({
           })}
         </div>
       </section>
+    </div>
+  );
+}
+
+function NoticeToast({ message }: { message: string }) {
+  return (
+    <div className="notice-toast" role="status" data-testid="notice-toast">
+      {message}
     </div>
   );
 }
