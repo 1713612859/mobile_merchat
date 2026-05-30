@@ -24,13 +24,47 @@ export const dateOptions: Array<{
   { key: "2026-05-24", label: "5月24日", shortLabel: "5月24日", weekday: "周日" },
 ];
 
-export const store = {
-  name: "云朵便利店",
-  owner: "林老板",
-  location: "深圳南山科技园店",
-  status: "营业中",
-  openTime: "08:00 - 23:00",
-};
+export type StoreId = "nanshan" | "futian" | "baoan";
+
+export const stores: Array<{
+  id: StoreId;
+  name: string;
+  owner: string;
+  location: string;
+  status: string;
+  openTime: string;
+  factor: number;
+}> = [
+  {
+    id: "nanshan",
+    name: "云朵便利店",
+    owner: "林老板",
+    location: "深圳南山科技园店",
+    status: "营业中",
+    openTime: "08:00 - 23:00",
+    factor: 1,
+  },
+  {
+    id: "futian",
+    name: "云朵便利店·福田店",
+    owner: "林老板",
+    location: "深圳福田中心店",
+    status: "营业中",
+    openTime: "07:30 - 22:30",
+    factor: 0.82,
+  },
+  {
+    id: "baoan",
+    name: "云朵便利店·宝安店",
+    owner: "林老板",
+    location: "深圳宝安前海店",
+    status: "休息中",
+    openTime: "09:00 - 22:00",
+    factor: 0.64,
+  },
+];
+
+export const store = stores[0];
 
 export const dashboardByDate: Record<
   DateKey,

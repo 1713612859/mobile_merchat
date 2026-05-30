@@ -15,6 +15,7 @@ import {
   Settings,
   ShoppingBag,
   Store,
+  StoreIcon,
   UsersRound,
   X,
 } from "lucide-react";
@@ -33,10 +34,12 @@ import {
   reportPeriods,
   reportsByDate,
   store,
+  stores,
   workbenchItems,
   type DateKey,
   type InventoryStatus,
   type ReportPeriod,
+  type StoreId,
 } from "./data/mock";
 
 type Screen =
@@ -67,11 +70,14 @@ const iconMap = {
 function App() {
   const [screen, setScreen] = useScreen();
   const [selectedDate, setSelectedDate] = useState<DateKey>("2026-05-30");
+  const [selectedStoreId, setSelectedStoreId] = useState<StoreId>("nanshan");
   const [reportPeriod, setReportPeriod] = useState<ReportPeriod>("day");
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [isStorePickerOpen, setIsStorePickerOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const showNav = screen !== "login";
   const selectedDateMeta = dateOptions.find((option) => option.key === selectedDate) ?? dateOptions[0];
+  const selectedStore = stores.find((item) => item.id === selectedStoreId) ?? stores[0];
   const showNotice: Notice = (message) => {
     setNotice(message);
     window.setTimeout(() => setNotice(null), 1800);
@@ -80,7 +86,7 @@ function App() {
   return (
     <main className="page">
       <section className="phone-shell" aria-label="POS 商家端移动后台原型">
-        <StatusBar />
+        <StatusBar status={selectedStore.status} />
         <div className={showNav ? "screen with-nav" : "screen"}>
           {screen === "login" && <LoginScreen onNavigate={setScreen} />}
           {screen === "dashboard" && (
@@ -88,10 +94,18 @@ function App() {
               onNavigate={setScreen}
               selectedDate={selectedDate}
               selectedDateLabel={selectedDateMeta.label}
+              store={selectedStore}
               onOpenDatePicker={() => setIsDatePickerOpen(true)}
+              onOpenStorePicker={() => setIsStorePickerOpen(true)}
             />
           )}
-          {screen === "workbench" && <WorkbenchScreen onNavigate={setScreen} />}
+          {screen === "workbench" && (
+            <WorkbenchScreen
+              onNavigate={setScreen}
+              store={selectedStore}
+              onOpenStorePicker={() => setIsStorePickerOpen(true)}
+            />
+          )}
           {screen === "order" && <OrderDetailScreen onNavigate={setScreen} />}
           {screen === "inventory" && <InventoryAlertScreen onNavigate={setScreen} onNotice={showNotice} />}
           {screen === "products" && <ProductManagementScreen onNavigate={setScreen} onNotice={showNotice} />}
@@ -102,12 +116,20 @@ function App() {
               onNavigate={setScreen}
               selectedDate={selectedDate}
               selectedDateLabel={selectedDateMeta.label}
+              storeFactor={selectedStore.factor}
               reportPeriod={reportPeriod}
               onReportPeriodChange={setReportPeriod}
               onOpenDatePicker={() => setIsDatePickerOpen(true)}
             />
           )}
-          {screen === "profile" && <ProfileScreen onNavigate={setScreen} onNotice={showNotice} />}
+          {screen === "profile" && (
+            <ProfileScreen
+              onNavigate={setScreen}
+              onNotice={showNotice}
+              store={selectedStore}
+              onOpenStorePicker={() => setIsStorePickerOpen(true)}
+            />
+          )}
         </div>
         {showNav && <BottomNav active={screen} onNavigate={setScreen} />}
         {isDatePickerOpen && (
@@ -118,6 +140,16 @@ function App() {
               setIsDatePickerOpen(false);
             }}
             onClose={() => setIsDatePickerOpen(false)}
+          />
+        )}
+        {isStorePickerOpen && (
+          <StorePickerSheet
+            selectedStoreId={selectedStoreId}
+            onSelectStore={(storeId) => {
+              setSelectedStoreId(storeId);
+              setIsStorePickerOpen(false);
+            }}
+            onClose={() => setIsStorePickerOpen(false)}
           />
         )}
         {notice && <NoticeToast message={notice} />}
@@ -131,11 +163,11 @@ function useScreen(): [Screen, Navigate] {
   return [screen, setScreen];
 }
 
-function StatusBar() {
+function StatusBar({ status }: { status: string }) {
   return (
     <div className="status-bar">
       <span>9:41</span>
-      <span>{store.status}</span>
+      <span>{status}</span>
     </div>
   );
 }
@@ -163,7 +195,7 @@ function LoginScreen({ onNavigate }: { onNavigate: Navigate }) {
       </div>
       <div className="store-strip">
         <Store size={18} />
-        <span>{store.location}</span>
+        <span>{stores.length} 家门店 · 默认进入南山科技园店</span>
       </div>
     </div>
   );
@@ -173,14 +205,18 @@ function DashboardScreen({
   onNavigate,
   selectedDate,
   selectedDateLabel,
+  store,
   onOpenDatePicker,
+  onOpenStorePicker,
 }: {
   onNavigate: Navigate;
   selectedDate: DateKey;
   selectedDateLabel: string;
+  store: (typeof stores)[number];
   onOpenDatePicker: () => void;
+  onOpenStorePicker: () => void;
 }) {
-  const metrics = dashboardByDate[selectedDate];
+  const metrics = scaleDashboardMetrics(dashboardByDate[selectedDate], store.factor);
 
   return (
     <section>
@@ -194,6 +230,14 @@ function DashboardScreen({
           </button>
         }
       />
+      <button className="store-switch-card" type="button" onClick={onOpenStorePicker} data-testid="store-trigger-dashboard">
+        <StoreIcon size={18} />
+        <div>
+          <strong>{store.name}</strong>
+          <span>{store.location}</span>
+        </div>
+        <ChevronRight size={18} />
+      </button>
       <div className="hero-card" data-testid="dashboard-revenue">
         <span>{selectedDateLabel}实收</span>
         <strong>¥{metrics.revenue}</strong>
@@ -244,10 +288,26 @@ function DashboardScreen({
   );
 }
 
-function WorkbenchScreen({ onNavigate }: { onNavigate: Navigate }) {
+function WorkbenchScreen({
+  onNavigate,
+  store,
+  onOpenStorePicker,
+}: {
+  onNavigate: Navigate;
+  store: (typeof stores)[number];
+  onOpenStorePicker: () => void;
+}) {
   return (
     <section data-testid="workbench-screen">
       <Header title="门店工作台" subtitle="高频操作不进深层菜单" />
+      <button className="store-switch-card compact" type="button" onClick={onOpenStorePicker} data-testid="store-trigger-workbench">
+        <StoreIcon size={17} />
+        <div>
+          <strong>{store.name}</strong>
+          <span>{store.status} · {store.openTime}</span>
+        </div>
+        <ChevronRight size={17} />
+      </button>
       <button className="scan-card" type="button" onClick={() => onNavigate("products")}>
         <ScanLine size={28} />
         <div>
@@ -444,6 +504,7 @@ function ReportsScreen({
   onNavigate,
   selectedDate,
   selectedDateLabel,
+  storeFactor,
   reportPeriod,
   onReportPeriodChange,
   onOpenDatePicker,
@@ -451,11 +512,12 @@ function ReportsScreen({
   onNavigate: Navigate;
   selectedDate: DateKey;
   selectedDateLabel: string;
+  storeFactor: number;
   reportPeriod: ReportPeriod;
   onReportPeriodChange: (period: ReportPeriod) => void;
   onOpenDatePicker: () => void;
 }) {
-  const reportData = reportsByDate[selectedDate][reportPeriod];
+  const reportData = scaleReportData(reportsByDate[selectedDate][reportPeriod], storeFactor);
   const linePoints = buildLineChartPoints(reportData.bars);
   const areaPoints = `0,132 ${linePoints} 300,132`;
 
@@ -556,17 +618,28 @@ function buildLineChartPoints(values: number[]) {
     .join(" ");
 }
 
-function ProfileScreen({ onNavigate, onNotice }: { onNavigate: Navigate; onNotice: Notice }) {
+function ProfileScreen({
+  onNavigate,
+  onNotice,
+  store,
+  onOpenStorePicker,
+}: {
+  onNavigate: Navigate;
+  onNotice: Notice;
+  store: (typeof stores)[number];
+  onOpenStorePicker: () => void;
+}) {
   return (
     <section data-testid="profile-screen">
       <Header title="我的" subtitle={store.owner} />
-      <div className="profile-card">
+      <button className="profile-card profile-store-button" type="button" onClick={onOpenStorePicker} data-testid="store-trigger-profile">
         <Store size={34} />
         <div>
           <h2>{store.name}</h2>
           <span>{store.location}</span>
         </div>
-      </div>
+        <ChevronRight size={18} />
+      </button>
       <button className="list-card list-button" type="button" onClick={() => onNotice("营业时间设置已打开")}>
         <div>
           <strong>营业时间</strong>
@@ -692,6 +765,53 @@ function DatePickerSheet({
   );
 }
 
+function StorePickerSheet({
+  selectedStoreId,
+  onSelectStore,
+  onClose,
+}: {
+  selectedStoreId: StoreId;
+  onSelectStore: (storeId: StoreId) => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="date-picker-layer" data-testid="store-picker">
+      <button className="date-picker-backdrop" type="button" aria-label="关闭门店选择" onClick={onClose} />
+      <section className="date-picker-sheet" aria-label="选择门店">
+        <header>
+          <div>
+            <span>多门店</span>
+            <h2>选择当前门店</h2>
+          </div>
+          <button type="button" aria-label="关闭" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </header>
+        <div className="date-option-list">
+          {stores.map((item) => {
+            const isActive = item.id === selectedStoreId;
+            return (
+              <button
+                className={isActive ? "date-option store-option active" : "date-option store-option"}
+                type="button"
+                key={item.id}
+                onClick={() => onSelectStore(item.id)}
+                data-testid={`store-option-${item.id}`}
+              >
+                <div>
+                  <strong>{item.name}</strong>
+                  <span>{item.location} · {item.status}</span>
+                </div>
+                {isActive && <Check size={18} />}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function NoticeToast({ message }: { message: string }) {
   return (
     <div className="notice-toast" role="status" data-testid="notice-toast">
@@ -731,3 +851,34 @@ function BottomNav({ active, onNavigate }: { active: Screen; onNavigate: Navigat
 }
 
 export default App;
+
+function scaleDashboardMetrics(metrics: (typeof dashboardByDate)[DateKey], factor: number) {
+  return {
+    ...metrics,
+    revenue: formatMoney(parseMoney(metrics.revenue) * factor),
+    orders: Math.max(1, Math.round(metrics.orders * factor)),
+    averageOrder: Math.max(1, Math.round(metrics.averageOrder * (0.96 + factor * 0.04))),
+    newMembers: Math.max(0, Math.round(metrics.newMembers * factor)),
+  };
+}
+
+function scaleReportData(data: (typeof reportsByDate)[DateKey][ReportPeriod], factor: number) {
+  return {
+    ...data,
+    amount: formatMoney(parseMoney(data.amount) * factor),
+    transactionCount: Math.max(1, Math.round(data.transactionCount * factor)),
+    avgTicket: Math.max(1, Math.round(data.avgTicket * (0.96 + factor * 0.04))),
+    bars: data.bars.map((bar) => Math.max(18, Math.round(bar * (0.78 + factor * 0.22)))),
+  };
+}
+
+function parseMoney(value: string) {
+  return Number(value.replace(/,/g, ""));
+}
+
+function formatMoney(value: number) {
+  return new Intl.NumberFormat("zh-CN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
