@@ -244,13 +244,13 @@ function DashboardScreen({
       <div className="hero-card" data-testid="dashboard-revenue">
         <span>{selectedDateLabel}实收</span>
         <strong>₱{metrics.revenue}</strong>
-        <p>较前一日 {metrics.revenueTrend}</p>
+        <p>较前一日 {formatSignedPercent(metrics.revenueTrend)}</p>
       </div>
 
       <div className="metric-grid dashboard-metric-grid">
-        <Metric label="订单" value={String(metrics.orders)} />
-        <Metric label="退货数" value={String(metrics.returnCount)} />
-        <Metric label="客单价" value={`₱${metrics.averageOrder}`} />
+        <Metric label="订单" value={formatDecimal(metrics.orders)} />
+        <Metric label="退货数" value={formatDecimal(metrics.returnCount)} />
+        <Metric label="客单价" value={`₱${formatDecimal(metrics.averageOrder)}`} />
       </div>
 
       <section className="panel">
@@ -281,11 +281,11 @@ function DashboardScreen({
         </div>
         <div className="summary-row">
           <span>毛利率</span>
-          <strong>{metrics.grossMargin}</strong>
+          <strong>{formatPercent(metrics.grossMargin)}</strong>
         </div>
         <div className="summary-row">
           <span>新增会员</span>
-          <strong>{metrics.newMembers} 人</strong>
+          <strong>{formatDecimal(metrics.newMembers)} 人</strong>
         </div>
       </section>
     </section>
@@ -362,13 +362,13 @@ function OrderDetailScreen({ onNavigate }: { onNavigate: Navigate }) {
         {order.items.map((item) => (
           <div className="receipt-row" key={item.name}>
             <span>{item.name}</span>
-            <b>x{item.qty}</b>
-            <strong>₱{item.price}</strong>
+            <b>x{formatDecimal(item.qty)}</b>
+            <strong>₱{formatMoney(parseMoney(item.price))}</strong>
           </div>
         ))}
         <div className="receipt-total">
           <span>{order.payment} · {order.cashier}</span>
-          <strong>₱{order.total}</strong>
+          <strong>₱{formatMoney(parseMoney(order.total))}</strong>
         </div>
       </div>
       <button className="primary-button" type="button" onClick={() => onNavigate("messages")}>
@@ -400,7 +400,7 @@ function InventoryAlertScreen({ onNavigate, onNotice }: { onNavigate: Navigate; 
         <button className="list-card list-button" key={item.name} type="button" onClick={() => onNotice(`${item.name} 已加入补货处理`)}>
           <div>
             <strong>{item.name}</strong>
-            <span>当前 {item.stock} · 安全库存 {item.safe}</span>
+            <span>当前 {formatDecimal(item.stock)} · 安全库存 {formatDecimal(item.safe)}</span>
           </div>
           <em>{item.tag}</em>
         </button>
@@ -428,9 +428,9 @@ function ProductManagementScreen({ onNavigate, onNotice }: { onNavigate: Navigat
         <button className="list-card list-button product-row" key={item.name} type="button" onClick={() => onNotice(`${item.name} 已选中`)}>
           <div>
             <strong>{item.name}</strong>
-            <span>库存 {item.stock} · {item.status}</span>
+            <span>库存 {formatDecimal(item.stock)} · {item.status}</span>
           </div>
-          <b>₱{item.price}</b>
+          <b>₱{formatMoney(parseMoney(item.price))}</b>
         </button>
       ))}
       {visibleProducts.length === 0 && <div className="empty-state">没有匹配商品</div>}
@@ -449,8 +449,8 @@ function MemberDetailScreen({ onNavigate }: { onNavigate: Navigate }) {
         </div>
       </div>
       <div className="metric-grid">
-        <Metric label="积分" value={String(member.points)} />
-        <Metric label="累计消费" value={`₱${member.spend}`} />
+        <Metric label="积分" value={formatDecimal(member.points)} />
+        <Metric label="累计消费" value={`₱${formatMoney(parseMoney(member.spend))}`} />
       </div>
       <div className="chip-row member-tags">
         {member.tags.map((tag) => <span key={tag}>{tag}</span>)}
@@ -552,8 +552,8 @@ function ReportsScreen({
         <span>交易金额</span>
         <strong>₱{reportData.amount}</strong>
         <div>
-          <em>{reportData.transactionCount} 笔交易</em>
-          <em>客单 ₱{reportData.avgTicket}</em>
+          <em>{formatDecimal(reportData.transactionCount)} 笔交易</em>
+          <em>客单 ₱{formatDecimal(reportData.avgTicket)}</em>
         </div>
       </section>
       <div className="tabs" data-testid="report-period-tabs">
@@ -616,7 +616,7 @@ function ReportsScreen({
         {visibleCategories.map((item) => (
           <div className="summary-row" key={item.name}>
             <span>{item.name}</span>
-            <strong>{item.value}</strong>
+            <strong>{formatPercent(item.value)}</strong>
           </div>
         ))}
       </section>
@@ -649,9 +649,9 @@ function buildLineChartPoints(values: number[]) {
 
 function formatCompactPeso(value: number) {
   if (value >= 1000) {
-    return `₱${Number((value / 1000).toFixed(1))}k`;
+    return `₱${(value / 1000).toFixed(2)}k`;
   }
-  return `₱${Math.round(value)}`;
+  return `₱${formatMoney(value)}`;
 }
 
 function ProfileScreen({
@@ -892,10 +892,10 @@ function scaleDashboardMetrics(metrics: (typeof dashboardByDate)[DateKey], facto
   return {
     ...metrics,
     revenue: formatMoney(parseMoney(metrics.revenue) * factor),
-    orders: Math.max(1, Math.round(metrics.orders * factor)),
-    returnCount: Math.max(0, Math.round(metrics.returnCount * (0.85 + factor * 0.15))),
-    averageOrder: Math.max(1, Math.round(metrics.averageOrder * (0.96 + factor * 0.04))),
-    newMembers: Math.max(0, Math.round(metrics.newMembers * factor)),
+    orders: Math.max(1, round2(metrics.orders * factor)),
+    returnCount: Math.max(0, round2(metrics.returnCount * (0.85 + factor * 0.15))),
+    averageOrder: Math.max(1, round2(metrics.averageOrder * (0.96 + factor * 0.04))),
+    newMembers: Math.max(0, round2(metrics.newMembers * factor)),
   };
 }
 
@@ -903,9 +903,9 @@ function scaleReportData(data: (typeof reportsByDate)[DateKey][ReportPeriod], fa
   return {
     ...data,
     amount: formatMoney(parseMoney(data.amount) * factor),
-    transactionCount: Math.max(1, Math.round(data.transactionCount * factor)),
-    avgTicket: Math.max(1, Math.round(data.avgTicket * (0.96 + factor * 0.04))),
-    salesTrend: data.salesTrend.map((amount) => Number((amount * factor).toFixed(2))),
+    transactionCount: Math.max(1, round2(data.transactionCount * factor)),
+    avgTicket: Math.max(1, round2(data.avgTicket * (0.96 + factor * 0.04))),
+    salesTrend: data.salesTrend.map((amount) => round2(amount * factor)),
   };
 }
 
@@ -918,4 +918,31 @@ function formatMoney(value: number) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
+}
+
+function round2(value: number) {
+  return Number(value.toFixed(2));
+}
+
+function formatDecimal(value: number) {
+  return value.toFixed(2);
+}
+
+function formatPercent(value: string) {
+  const normalized = value.replace("%", "");
+  const numeric = Number(normalized);
+  if (Number.isNaN(numeric)) {
+    return value;
+  }
+  return `${numeric.toFixed(2)}%`;
+}
+
+function formatSignedPercent(value: string) {
+  const sign = value.startsWith("-") ? "-" : value.startsWith("+") ? "+" : "";
+  const normalized = value.replace("%", "").replace("+", "").replace("-", "");
+  const numeric = Number(normalized);
+  if (Number.isNaN(numeric)) {
+    return value;
+  }
+  return `${sign}${numeric.toFixed(2)}%`;
 }
