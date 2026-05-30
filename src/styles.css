@@ -175,6 +175,22 @@ input {
   box-shadow: 0 12px 22px rgba(234, 88, 12, 0.24);
 }
 
+.logout-button {
+  width: 100%;
+  height: 46px;
+  margin-top: 6px;
+  border: 1px solid rgba(185, 28, 28, 0.28);
+  border-radius: 16px;
+  background: #fff1f2;
+  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.logout-button:active {
+  background: #ffe4e6;
+}
+
 .store-strip {
   margin-top: 16px;
   display: flex;

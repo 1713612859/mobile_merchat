@@ -710,6 +710,9 @@ function ProfileScreen({
         </div>
         <Settings size={18} />
       </button>
+      <button className="logout-button" type="button" data-testid="logout-button" onClick={() => onNavigate("login")}>
+        退出登录
+      </button>
     </section>
   );
 }
