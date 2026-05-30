@@ -73,6 +73,7 @@ export const dashboardByDate: Record<
     revenue: string;
     revenueTrend: string;
     orders: number;
+    returnCount: number;
     averageOrder: number;
     grossMargin: string;
     newMembers: number;
@@ -83,6 +84,7 @@ export const dashboardByDate: Record<
     revenue: "12,846.50",
     revenueTrend: "+12.4%",
     orders: 86,
+    returnCount: 3,
     averageOrder: 149,
     grossMargin: "32.8%",
     newMembers: 18,
@@ -92,6 +94,7 @@ export const dashboardByDate: Record<
     revenue: "11,426.20",
     revenueTrend: "-3.1%",
     orders: 79,
+    returnCount: 4,
     averageOrder: 145,
     grossMargin: "31.6%",
     newMembers: 12,
@@ -101,6 +104,7 @@ export const dashboardByDate: Record<
     revenue: "13,208.80",
     revenueTrend: "+8.6%",
     orders: 91,
+    returnCount: 2,
     averageOrder: 145,
     grossMargin: "33.1%",
     newMembers: 21,
@@ -110,6 +114,7 @@ export const dashboardByDate: Record<
     revenue: "10,982.40",
     revenueTrend: "-6.8%",
     orders: 72,
+    returnCount: 5,
     averageOrder: 153,
     grossMargin: "30.9%",
     newMembers: 9,
@@ -119,6 +124,7 @@ export const dashboardByDate: Record<
     revenue: "12,104.10",
     revenueTrend: "+5.2%",
     orders: 83,
+    returnCount: 3,
     averageOrder: 146,
     grossMargin: "32.2%",
     newMembers: 16,
@@ -128,6 +134,7 @@ export const dashboardByDate: Record<
     revenue: "9,876.60",
     revenueTrend: "-4.4%",
     orders: 68,
+    returnCount: 4,
     averageOrder: 145,
     grossMargin: "29.8%",
     newMembers: 8,
@@ -137,6 +144,7 @@ export const dashboardByDate: Record<
     revenue: "14,620.30",
     revenueTrend: "+15.9%",
     orders: 96,
+    returnCount: 2,
     averageOrder: 152,
     grossMargin: "34.0%",
     newMembers: 24,

@@ -247,8 +247,9 @@ function DashboardScreen({
         <p>较前一日 {metrics.revenueTrend}</p>
       </div>
 
-      <div className="metric-grid">
+      <div className="metric-grid dashboard-metric-grid">
         <Metric label="订单" value={String(metrics.orders)} />
+        <Metric label="退货数" value={String(metrics.returnCount)} />
         <Metric label="客单价" value={`₱${metrics.averageOrder}`} />
       </div>
 
@@ -892,6 +893,7 @@ function scaleDashboardMetrics(metrics: (typeof dashboardByDate)[DateKey], facto
     ...metrics,
     revenue: formatMoney(parseMoney(metrics.revenue) * factor),
     orders: Math.max(1, Math.round(metrics.orders * factor)),
+    returnCount: Math.max(0, Math.round(metrics.returnCount * (0.85 + factor * 0.15))),
     averageOrder: Math.max(1, Math.round(metrics.averageOrder * (0.96 + factor * 0.04))),
     newMembers: Math.max(0, Math.round(metrics.newMembers * factor)),
   };
