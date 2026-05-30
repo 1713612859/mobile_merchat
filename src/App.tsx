@@ -1,6 +1,8 @@
 import {
   Bell,
   BriefcaseBusiness,
+  CalendarDays,
+  Check,
   ChevronLeft,
   ChevronRight,
   CircleUserRound,
@@ -14,19 +16,24 @@ import {
   ShoppingBag,
   Store,
   UsersRound,
+  X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
+  dashboardByDate,
+  dateOptions,
   inventoryAlerts,
   member,
   messages,
-  metrics,
   order,
   products,
   reminders,
-  report,
+  reportPeriods,
+  reportsByDate,
   store,
   workbenchItems,
+  type DateKey,
+  type ReportPeriod,
 } from "./data/mock";
 
 type Screen =
@@ -54,7 +61,11 @@ const iconMap = {
 
 function App() {
   const [screen, setScreen] = useScreen();
+  const [selectedDate, setSelectedDate] = useState<DateKey>("2026-05-30");
+  const [reportPeriod, setReportPeriod] = useState<ReportPeriod>("day");
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const showNav = screen !== "login";
+  const selectedDateMeta = dateOptions.find((option) => option.key === selectedDate) ?? dateOptions[0];
 
   return (
     <main className="page">
@@ -62,17 +73,43 @@ function App() {
         <StatusBar />
         <div className={showNav ? "screen with-nav" : "screen"}>
           {screen === "login" && <LoginScreen onNavigate={setScreen} />}
-          {screen === "dashboard" && <DashboardScreen onNavigate={setScreen} />}
+          {screen === "dashboard" && (
+            <DashboardScreen
+              onNavigate={setScreen}
+              selectedDate={selectedDate}
+              selectedDateLabel={selectedDateMeta.label}
+              onOpenDatePicker={() => setIsDatePickerOpen(true)}
+            />
+          )}
           {screen === "workbench" && <WorkbenchScreen onNavigate={setScreen} />}
           {screen === "order" && <OrderDetailScreen onNavigate={setScreen} />}
           {screen === "inventory" && <InventoryAlertScreen onNavigate={setScreen} />}
           {screen === "products" && <ProductManagementScreen onNavigate={setScreen} />}
           {screen === "member" && <MemberDetailScreen onNavigate={setScreen} />}
           {screen === "messages" && <MessageCenterScreen onNavigate={setScreen} />}
-          {screen === "reports" && <ReportsScreen onNavigate={setScreen} />}
+          {screen === "reports" && (
+            <ReportsScreen
+              onNavigate={setScreen}
+              selectedDate={selectedDate}
+              selectedDateLabel={selectedDateMeta.label}
+              reportPeriod={reportPeriod}
+              onReportPeriodChange={setReportPeriod}
+              onOpenDatePicker={() => setIsDatePickerOpen(true)}
+            />
+          )}
           {screen === "profile" && <ProfileScreen onNavigate={setScreen} />}
         </div>
         {showNav && <BottomNav active={screen} onNavigate={setScreen} />}
+        {isDatePickerOpen && (
+          <DatePickerSheet
+            selectedDate={selectedDate}
+            onSelectDate={(date) => {
+              setSelectedDate(date);
+              setIsDatePickerOpen(false);
+            }}
+            onClose={() => setIsDatePickerOpen(false)}
+          />
+        )}
       </section>
     </main>
   );
@@ -121,14 +158,35 @@ function LoginScreen({ onNavigate }: { onNavigate: Navigate }) {
   );
 }
 
-function DashboardScreen({ onNavigate }: { onNavigate: Navigate }) {
+function DashboardScreen({
+  onNavigate,
+  selectedDate,
+  selectedDateLabel,
+  onOpenDatePicker,
+}: {
+  onNavigate: Navigate;
+  selectedDate: DateKey;
+  selectedDateLabel: string;
+  onOpenDatePicker: () => void;
+}) {
+  const metrics = dashboardByDate[selectedDate];
+
   return (
     <section>
-      <Header title="今日经营" subtitle={store.name} rightText="今日" />
+      <Header
+        title={metrics.title}
+        subtitle={store.name}
+        right={
+          <button className="date-trigger" type="button" onClick={onOpenDatePicker} data-testid="dashboard-date-trigger">
+            <CalendarDays size={14} />
+            {selectedDateLabel}
+          </button>
+        }
+      />
       <div className="hero-card" data-testid="dashboard-revenue">
-        <span>今日实收</span>
+        <span>{selectedDateLabel}实收</span>
         <strong>¥{metrics.revenue}</strong>
-        <p>较昨日 {metrics.revenueTrend}</p>
+        <p>较前一日 {metrics.revenueTrend}</p>
       </div>
 
       <div className="metric-grid">
@@ -341,24 +399,54 @@ function MessageCenterScreen({ onNavigate }: { onNavigate: Navigate }) {
   );
 }
 
-function ReportsScreen({ onNavigate }: { onNavigate: Navigate }) {
+function ReportsScreen({
+  onNavigate,
+  selectedDate,
+  selectedDateLabel,
+  reportPeriod,
+  onReportPeriodChange,
+  onOpenDatePicker,
+}: {
+  onNavigate: Navigate;
+  selectedDate: DateKey;
+  selectedDateLabel: string;
+  reportPeriod: ReportPeriod;
+  onReportPeriodChange: (period: ReportPeriod) => void;
+  onOpenDatePicker: () => void;
+}) {
+  const reportData = reportsByDate[selectedDate][reportPeriod];
+
   return (
-    <DetailPage title="经营报表" onBack={() => onNavigate("dashboard")}>
-      <div className="tabs">
-        {report.periods.map((period, index) => (
-          <button className={index === 0 ? "active" : ""} type="button" key={period}>{period}</button>
+    <DetailPage title="经营报表" onBack={() => onNavigate("dashboard")} testId="reports-screen">
+      <button className="report-date-card" type="button" onClick={onOpenDatePicker} data-testid="report-date-trigger">
+        <div>
+          <span>报表日期</span>
+          <strong>{selectedDateLabel}</strong>
+        </div>
+        <CalendarDays size={20} />
+      </button>
+      <div className="tabs" data-testid="report-period-tabs">
+        {reportPeriods.map((period) => (
+          <button
+            className={reportPeriod === period.key ? "active" : ""}
+            type="button"
+            key={period.key}
+            onClick={() => onReportPeriodChange(period.key)}
+          >
+            {period.label}
+          </button>
         ))}
       </div>
-      <div className="chart-card">
+      <div className="chart-card" data-testid="report-chart">
         <div className="bar-chart">
-          {report.bars.map((bar, index) => (
-            <span style={{ height: `${bar}%` }} key={`${bar}-${index}`} />
+          {reportData.bars.map((bar, index) => (
+            <span style={{ height: `${bar}%` }} key={`${bar}-${index}`} data-bar-height={bar} />
           ))}
         </div>
       </div>
       <section className="panel">
         <h2>品类排行</h2>
-        {report.categories.map((item) => (
+        {reportData.categories.map((item) => (
           <div className="summary-row" key={item.name}>
             <span>{item.name}</span>
             <strong>{item.value}</strong>
@@ -405,14 +493,22 @@ function ProfileScreen({ onNavigate }: { onNavigate: Navigate }) {
   );
 }
 
-function Header({ title, subtitle, rightText }: { title: string; subtitle?: string; rightText?: string }) {
+function Header({
+  title,
+  subtitle,
+  right,
+}: {
+  title: string;
+  subtitle?: string;
+  right?: ReactNode;
+}) {
   return (
     <header className="app-header">
       <div>
         {subtitle && <span>{subtitle}</span>}
         <h1>{title}</h1>
       </div>
-      {rightText && <button type="button">{rightText}</button>}
+      {right}
     </header>
   );
 }
@@ -446,6 +542,53 @@ function Metric({ label, value }: { label: string; value: string }) {
     <div className="metric-card">
       <span>{label}</span>
       <strong>{value}</strong>
+    </div>
+  );
+}
+
+function DatePickerSheet({
+  selectedDate,
+  onSelectDate,
+  onClose,
+}: {
+  selectedDate: DateKey;
+  onSelectDate: (date: DateKey) => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="date-picker-layer" data-testid="date-picker">
+      <button className="date-picker-backdrop" type="button" aria-label="关闭日期选择" onClick={onClose} />
+      <section className="date-picker-sheet" aria-label="选择日期">
+        <header>
+          <div>
+            <span>时间筛选</span>
+            <h2>选择经营日期</h2>
+          </div>
+          <button type="button" aria-label="关闭" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </header>
+        <div className="date-option-list">
+          {dateOptions.map((option) => {
+            const isActive = option.key === selectedDate;
+            return (
+              <button
+                className={isActive ? "date-option active" : "date-option"}
+                type="button"
+                key={option.key}
+                onClick={() => onSelectDate(option.key)}
+                data-testid={`date-option-${option.key}`}
+              >
+                <div>
+                  <strong>{option.label}</strong>
+                  <span>{option.shortLabel} · {option.weekday}</span>
+                </div>
+                {isActive && <Check size={18} />}
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

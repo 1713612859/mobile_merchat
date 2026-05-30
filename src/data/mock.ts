@@ -1,3 +1,29 @@
+export type DateKey =
+  | "2026-05-30"
+  | "2026-05-29"
+  | "2026-05-28"
+  | "2026-05-27"
+  | "2026-05-26"
+  | "2026-05-25"
+  | "2026-05-24";
+
+export type ReportPeriod = "day" | "week" | "month";
+
+export const dateOptions: Array<{
+  key: DateKey;
+  label: string;
+  shortLabel: string;
+  weekday: string;
+}> = [
+  { key: "2026-05-30", label: "今日", shortLabel: "5月30日", weekday: "周六" },
+  { key: "2026-05-29", label: "昨日", shortLabel: "5月29日", weekday: "周五" },
+  { key: "2026-05-28", label: "5月28日", shortLabel: "5月28日", weekday: "周四" },
+  { key: "2026-05-27", label: "5月27日", shortLabel: "5月27日", weekday: "周三" },
+  { key: "2026-05-26", label: "5月26日", shortLabel: "5月26日", weekday: "周二" },
+  { key: "2026-05-25", label: "5月25日", shortLabel: "5月25日", weekday: "周一" },
+  { key: "2026-05-24", label: "5月24日", shortLabel: "5月24日", weekday: "周日" },
+];
+
 export const store = {
   name: "云朵便利店",
   owner: "林老板",
@@ -6,19 +32,87 @@ export const store = {
   openTime: "08:00 - 23:00",
 };
 
-export const metrics = {
-  revenue: "12,846.50",
-  revenueTrend: "+12.4%",
-  orders: 86,
-  averageOrder: 149,
-  grossMargin: "32.8%",
-  newMembers: 18,
+export const dashboardByDate: Record<
+  DateKey,
+  {
+    title: string;
+    revenue: string;
+    revenueTrend: string;
+    orders: number;
+    averageOrder: number;
+    grossMargin: string;
+    newMembers: number;
+  }
+> = {
+  "2026-05-30": {
+    title: "今日经营",
+    revenue: "12,846.50",
+    revenueTrend: "+12.4%",
+    orders: 86,
+    averageOrder: 149,
+    grossMargin: "32.8%",
+    newMembers: 18,
+  },
+  "2026-05-29": {
+    title: "昨日经营",
+    revenue: "11,426.20",
+    revenueTrend: "-3.1%",
+    orders: 79,
+    averageOrder: 145,
+    grossMargin: "31.6%",
+    newMembers: 12,
+  },
+  "2026-05-28": {
+    title: "5月28日经营",
+    revenue: "13,208.80",
+    revenueTrend: "+8.6%",
+    orders: 91,
+    averageOrder: 145,
+    grossMargin: "33.1%",
+    newMembers: 21,
+  },
+  "2026-05-27": {
+    title: "5月27日经营",
+    revenue: "10,982.40",
+    revenueTrend: "-6.8%",
+    orders: 72,
+    averageOrder: 153,
+    grossMargin: "30.9%",
+    newMembers: 9,
+  },
+  "2026-05-26": {
+    title: "5月26日经营",
+    revenue: "12,104.10",
+    revenueTrend: "+5.2%",
+    orders: 83,
+    averageOrder: 146,
+    grossMargin: "32.2%",
+    newMembers: 16,
+  },
+  "2026-05-25": {
+    title: "5月25日经营",
+    revenue: "9,876.60",
+    revenueTrend: "-4.4%",
+    orders: 68,
+    averageOrder: 145,
+    grossMargin: "29.8%",
+    newMembers: 8,
+  },
+  "2026-05-24": {
+    title: "5月24日经营",
+    revenue: "14,620.30",
+    revenueTrend: "+15.9%",
+    orders: 96,
+    averageOrder: 152,
+    grossMargin: "34.0%",
+    newMembers: 24,
+  },
 };
 
 export const reminders = [
   { id: 1, title: "7 个商品库存偏低", meta: "建议今天补货", type: "inventory" },
   { id: 2, title: "2 笔退款待确认", meta: "超过 30 分钟未处理", type: "refund" },
-];
+] as const;
 
 export const workbenchItems = [
   { title: "查单退款", desc: "订单 / 小票 / 退款", target: "order" },
@@ -72,12 +166,56 @@ export const messages = [
   { title: "会员增长", desc: "今日新增会员 18 人", time: "08:42", category: "经营" },
 ];
 
-export const report = {
-  periods: ["日", "周", "月"],
-  bars: [46, 62, 54, 78, 66, 88, 74],
-  categories: [
-    { name: "即饮咖啡", value: "28%" },
-    { name: "鲜食便当", value: "23%" },
-    { name: "日用百货", value: "18%" },
-  ],
+const reportData = {
+  day: {
+    bars: [46, 62, 54, 78, 66, 88, 74],
+    categories: [
+      { name: "即饮咖啡", value: "28%" },
+      { name: "鲜食便当", value: "23%" },
+      { name: "日用百货", value: "18%" },
+    ],
+  },
+  week: {
+    bars: [58, 72, 64, 82, 77, 92, 86],
+    categories: [
+      { name: "鲜食便当", value: "31%" },
+      { name: "即饮咖啡", value: "26%" },
+      { name: "乳品饮料", value: "17%" },
+    ],
+  },
+  month: {
+    bars: [42, 55, 68, 73, 81, 76, 90],
+    categories: [
+      { name: "日用百货", value: "25%" },
+      { name: "即饮咖啡", value: "24%" },
+      { name: "鲜食便当", value: "21%" },
+    ],
+  },
 };
+
+export const reportsByDate: Record<DateKey, Record<ReportPeriod, typeof reportData.day>> =
+  Object.fromEntries(
+    dateOptions.map((date, dateIndex) => [
+      date.key,
+      {
+        day: {
+          bars: reportData.day.bars.map((bar, index) => Math.max(24, bar - dateIndex * 3 + (index % 2) * 4)),
+          categories: reportData.day.categories,
+        },
+        week: {
+          bars: reportData.week.bars.map((bar, index) => Math.max(24, bar - dateIndex * 2 + (index % 3) * 3)),
+          categories: reportData.week.categories,
+        },
+        month: {
+          bars: reportData.month.bars.map((bar, index) => Math.max(24, bar - dateIndex + (index % 2) * 2)),
+          categories: reportData.month.categories,
+        },
+      },
+    ]),
+  ) as Record<DateKey, Record<ReportPeriod, typeof reportData.day>>;
+
+export const reportPeriods: Array<{ key: ReportPeriod; label: string }> = [
+  { key: "day", label: "日" },
+  { key: "week", label: "周" },
+  { key: "month", label: "月" },
+];
