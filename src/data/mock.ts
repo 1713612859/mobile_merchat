@@ -200,7 +200,7 @@ export const member = {
   points: 2860,
   spend: "4,928.60",
   tags: ["咖啡高频", "午餐时段", "优惠敏感"],
-  records: ["今日购买冷萃咖啡", "本周到店 4 次", "近 30 天消费 ¥688.20"],
+  records: ["今日购买冷萃咖啡", "本周到店 4 次", "近 30 天消费 ₱688.20"],
 };
 
 export const messages = [

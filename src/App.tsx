@@ -240,13 +240,13 @@ function DashboardScreen({
       </button>
       <div className="hero-card" data-testid="dashboard-revenue">
         <span>{selectedDateLabel}实收</span>
-        <strong>¥{metrics.revenue}</strong>
+        <strong>₱{metrics.revenue}</strong>
         <p>较前一日 {metrics.revenueTrend}</p>
       </div>
 
       <div className="metric-grid">
         <Metric label="订单" value={String(metrics.orders)} />
-        <Metric label="客单价" value={`¥${metrics.averageOrder}`} />
+        <Metric label="客单价" value={`₱${metrics.averageOrder}`} />
       </div>
 
       <section className="panel">
@@ -359,12 +359,12 @@ function OrderDetailScreen({ onNavigate }: { onNavigate: Navigate }) {
           <div className="receipt-row" key={item.name}>
             <span>{item.name}</span>
             <b>x{item.qty}</b>
-            <strong>¥{item.price}</strong>
+            <strong>₱{item.price}</strong>
           </div>
         ))}
         <div className="receipt-total">
           <span>{order.payment} · {order.cashier}</span>
-          <strong>¥{order.total}</strong>
+          <strong>₱{order.total}</strong>
         </div>
       </div>
       <button className="primary-button" type="button" onClick={() => onNavigate("messages")}>
@@ -426,7 +426,7 @@ function ProductManagementScreen({ onNavigate, onNotice }: { onNavigate: Navigat
             <strong>{item.name}</strong>
             <span>库存 {item.stock} · {item.status}</span>
           </div>
-          <b>¥{item.price}</b>
+          <b>₱{item.price}</b>
         </button>
       ))}
       {visibleProducts.length === 0 && <div className="empty-state">没有匹配商品</div>}
@@ -446,7 +446,7 @@ function MemberDetailScreen({ onNavigate }: { onNavigate: Navigate }) {
       </div>
       <div className="metric-grid">
         <Metric label="积分" value={String(member.points)} />
-        <Metric label="累计消费" value={`¥${member.spend}`} />
+        <Metric label="累计消费" value={`₱${member.spend}`} />
       </div>
       <div className="chip-row member-tags">
         {member.tags.map((tag) => <span key={tag}>{tag}</span>)}
@@ -532,10 +532,10 @@ function ReportsScreen({
       </button>
       <section className="report-amount-card" data-testid="report-amount">
         <span>交易金额</span>
-        <strong>¥{reportData.amount}</strong>
+        <strong>₱{reportData.amount}</strong>
         <div>
           <em>{reportData.transactionCount} 笔交易</em>
-          <em>客单 ¥{reportData.avgTicket}</em>
+          <em>客单 ₱{reportData.avgTicket}</em>
         </div>
       </section>
       <div className="tabs" data-testid="report-period-tabs">
