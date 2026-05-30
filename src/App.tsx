@@ -176,6 +176,9 @@ function StatusBar({ status }: { status: string }) {
 }
 
 function LoginScreen({ onNavigate }: { onNavigate: Navigate }) {
+  const [loginMethod, setLoginMethod] = useState<"mobile" | "account">("mobile");
+  const isAccountLogin = loginMethod === "account";
+
   return (
     <div className="login-screen">
       <div className="brand-mark">
@@ -184,13 +187,33 @@ function LoginScreen({ onNavigate }: { onNavigate: Navigate }) {
       <h1>PPPOS 商家端</h1>
       <p>移动查看经营状态，快速处理门店事务。</p>
       <div className="login-card">
+        <div className="login-method-tabs" role="tablist" aria-label="登录方式">
+          <button
+            className={loginMethod === "mobile" ? "active" : ""}
+            type="button"
+            role="tab"
+            aria-selected={loginMethod === "mobile"}
+            onClick={() => setLoginMethod("mobile")}
+          >
+            手机号登录
+          </button>
+          <button
+            className={isAccountLogin ? "active" : ""}
+            type="button"
+            role="tab"
+            aria-selected={isAccountLogin}
+            onClick={() => setLoginMethod("account")}
+          >
+            用户名登录
+          </button>
+        </div>
         <label>
-          手机号
-          <input value="138 0000 4826" readOnly />
+          {isAccountLogin ? "用户名" : "手机号"}
+          <input value={isAccountLogin ? "pppos_admin" : "138 0000 4826"} readOnly />
         </label>
         <label>
-          验证码
-          <input value="862940" readOnly />
+          {isAccountLogin ? "密码" : "验证码"}
+          <input type={isAccountLogin ? "password" : "text"} value={isAccountLogin ? "Pass@2026" : "862940"} readOnly />
         </label>
         <button className="primary-button" type="button" onClick={() => onNavigate("dashboard")}>
           Login

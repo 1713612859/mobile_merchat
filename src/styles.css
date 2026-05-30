@@ -146,6 +146,28 @@ button {
   text-align: left;
 }
 
+.login-method-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.login-method-tabs button {
+  height: 34px;
+  border: 1px solid #fed7aa;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.login-method-tabs button.active {
+  border-color: #ea580c;
+  background: #ffedd5;
+  color: #c2410c;
+}
+
 label {
   display: grid;
   gap: 8px;
