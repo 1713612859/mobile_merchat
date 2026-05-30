@@ -415,6 +415,8 @@ function ReportsScreen({
   onOpenDatePicker: () => void;
 }) {
   const reportData = reportsByDate[selectedDate][reportPeriod];
+  const linePoints = buildLineChartPoints(reportData.bars);
+  const areaPoints = `0,132 ${linePoints} 300,132`;
 
   return (
     <DetailPage title="经营报表" onBack={() => onNavigate("dashboard")} testId="reports-screen">
@@ -438,10 +440,40 @@ function ReportsScreen({
         ))}
       </div>
       <div className="chart-card" data-testid="report-chart">
-        <div className="bar-chart">
-          {reportData.bars.map((bar, index) => (
-            <span style={{ height: `${bar}%` }} key={`${bar}-${index}`} data-bar-height={bar} />
-          ))}
+        <div className="line-chart">
+          <svg viewBox="0 0 300 150" role="img" aria-label="经营趋势折线图">
+            <defs>
+              <linearGradient id="lineArea" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor="#fb923c" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="#fb923c" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            <g className="grid-lines">
+              <line x1="0" x2="300" y1="30" y2="30" />
+              <line x1="0" x2="300" y1="80" y2="80" />
+              <line x1="0" x2="300" y1="130" y2="130" />
+            </g>
+            <polygon className="line-area" points={areaPoints} />
+            <polyline className="trend-line" points={linePoints} />
+            {reportData.bars.map((value, index) => {
+              const { x, y } = getLineChartPoint(value, index, reportData.bars.length);
+              return (
+                <circle
+                  className="trend-point"
+                  cx={x}
+                  cy={y}
+                  data-point-value={value}
+                  key={`${value}-${index}`}
+                  r="4.5"
+                />
+              );
+            })}
+          </svg>
+          <div className="line-chart-labels">
+            <span>低</span>
+            <span>趋势</span>
+            <span>高</span>
+          </div>
         </div>
       </div>
       <section className="panel">
@@ -455,6 +487,24 @@ function ReportsScreen({
       </section>
     </DetailPage>
   );
+}
+
+function getLineChartPoint(value: number, index: number, total: number) {
+  const chartWidth = 300;
+  const topPadding = 18;
+  const chartHeight = 114;
+  const x = total <= 1 ? chartWidth / 2 : (index / (total - 1)) * chartWidth;
+  const y = topPadding + chartHeight - (value / 100) * chartHeight;
+  return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) };
+}
+
+function buildLineChartPoints(values: number[]) {
+  return values
+    .map((value, index) => {
+      const point = getLineChartPoint(value, index, values.length);
+      return `${point.x},${point.y}`;
+    })
+    .join(" ");
 }
 
 function ProfileScreen({ onNavigate }: { onNavigate: Navigate }) {
