@@ -180,7 +180,7 @@ function LoginScreen({ onNavigate }: { onNavigate: Navigate }) {
       <div className="brand-mark">
         <Store size={34} />
       </div>
-      <h1>云朵 POS 商家端</h1>
+      <h1>PPPOS 商家端</h1>
       <p>移动查看经营状态，快速处理门店事务。</p>
       <div className="login-card">
         <label>
