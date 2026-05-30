@@ -530,6 +530,7 @@ function ReportsScreen({
   const visibleCategories = showAllCategories ? reportData.categories : reportData.categories.slice(0, 3);
   const linePoints = buildLineChartPoints(reportData.salesTrend);
   const areaPoints = `0,132 ${linePoints} 300,132`;
+  const trendTimeLabels = getTrendTimeLabels(reportPeriod, reportData.salesTrend.length);
 
   return (
     <DetailPage title="经营报表" onBack={() => onNavigate("dashboard")} testId="reports-screen">
@@ -570,7 +571,7 @@ function ReportsScreen({
       </div>
       <div className="chart-card" data-testid="report-chart">
         <div className="line-chart">
-          <svg viewBox="0 0 300 150" role="img" aria-label="销售金额趋势折线图">
+          <svg viewBox="0 0 300 150" role="img" aria-label={`${reportPeriod === "day" ? "小时" : "按天"}销售金额趋势折线图`}>
             <defs>
               <linearGradient id="lineArea" x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0%" stopColor="#fb923c" stopOpacity="0.3" />
@@ -599,10 +600,10 @@ function ReportsScreen({
               );
             })}
           </svg>
-          <div className="line-chart-labels">
-            <span>低销售额</span>
-            <span>金额趋势</span>
-            <span>高销售额</span>
+          <div className="line-chart-labels" style={{ gridTemplateColumns: `repeat(${trendTimeLabels.length}, minmax(0, 1fr))` }}>
+            {trendTimeLabels.map((label) => (
+              <span key={label}>{label}</span>
+            ))}
           </div>
         </div>
       </div>
@@ -645,6 +646,18 @@ function buildLineChartPoints(values: number[]) {
       return `${point.x},${point.y}`;
     })
     .join(" ");
+}
+
+function getTrendTimeLabels(period: ReportPeriod, total: number) {
+  if (period === "day") {
+    const hourStart = 9;
+    return Array.from({ length: total }, (_, index) => `${String(hourStart + index * 2).padStart(2, "0")}:00`);
+  }
+  const weekDays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+  if (total === 7) {
+    return weekDays;
+  }
+  return Array.from({ length: total }, (_, index) => `第${index + 1}天`);
 }
 
 function formatCompactPeso(value: number) {
