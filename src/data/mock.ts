@@ -168,6 +168,9 @@ export const messages = [
 
 const reportData = {
   day: {
+    amount: "12,846.50",
+    transactionCount: 86,
+    avgTicket: 149,
     bars: [46, 62, 54, 78, 66, 88, 74],
     categories: [
       { name: "即饮咖啡", value: "28%" },
@@ -176,6 +179,9 @@ const reportData = {
     ],
   },
   week: {
+    amount: "82,468.30",
+    transactionCount: 548,
+    avgTicket: 151,
     bars: [58, 72, 64, 82, 77, 92, 86],
     categories: [
       { name: "鲜食便当", value: "31%" },
@@ -184,6 +190,9 @@ const reportData = {
     ],
   },
   month: {
+    amount: "326,914.80",
+    transactionCount: 2164,
+    avgTicket: 151,
     bars: [42, 55, 68, 73, 81, 76, 90],
     categories: [
       { name: "日用百货", value: "25%" },
@@ -199,14 +208,23 @@ export const reportsByDate: Record<DateKey, Record<ReportPeriod, typeof reportDa
       date.key,
       {
         day: {
+          amount: scaleAmount(reportData.day.amount, 1 - dateIndex * 0.035),
+          transactionCount: Math.max(1, reportData.day.transactionCount - dateIndex * 5),
+          avgTicket: reportData.day.avgTicket + (dateIndex % 3),
           bars: reportData.day.bars.map((bar, index) => Math.max(24, bar - dateIndex * 3 + (index % 2) * 4)),
           categories: reportData.day.categories,
         },
         week: {
+          amount: scaleAmount(reportData.week.amount, 1 - dateIndex * 0.025),
+          transactionCount: Math.max(1, reportData.week.transactionCount - dateIndex * 18),
+          avgTicket: reportData.week.avgTicket + (dateIndex % 2),
           bars: reportData.week.bars.map((bar, index) => Math.max(24, bar - dateIndex * 2 + (index % 3) * 3)),
           categories: reportData.week.categories,
         },
         month: {
+          amount: scaleAmount(reportData.month.amount, 1 - dateIndex * 0.015),
+          transactionCount: Math.max(1, reportData.month.transactionCount - dateIndex * 42),
+          avgTicket: reportData.month.avgTicket + (dateIndex % 4),
           bars: reportData.month.bars.map((bar, index) => Math.max(24, bar - dateIndex + (index % 2) * 2)),
           categories: reportData.month.categories,
         },
@@ -219,3 +237,11 @@ export const reportPeriods: Array<{ key: ReportPeriod; label: string }> = [
   { key: "week", label: "周" },
   { key: "month", label: "月" },
 ];
+
+function scaleAmount(amount: string, factor: number) {
+  const numeric = Number(amount.replace(/,/g, ""));
+  return new Intl.NumberFormat("zh-CN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(numeric * factor);
+}

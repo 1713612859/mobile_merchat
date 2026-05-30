@@ -628,6 +628,41 @@ em {
   font-size: 17px;
 }
 
+.report-amount-card {
+  margin-bottom: 14px;
+  padding: 18px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #3b2f2f 0%, #7c2d12 100%);
+  color: #fffaf3;
+  box-shadow: 0 16px 30px rgba(124, 45, 18, 0.2);
+}
+
+.report-amount-card > span {
+  display: block;
+  color: #fed7aa;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.report-amount-card > strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.report-amount-card div {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.report-amount-card em {
+  background: rgba(255, 250, 243, 0.14);
+  color: #ffedd5;
+}
+
 .line-chart {
   min-height: 180px;
 }

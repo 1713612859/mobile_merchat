@@ -427,6 +427,14 @@ function ReportsScreen({
         </div>
         <CalendarDays size={20} />
       </button>
+      <section className="report-amount-card" data-testid="report-amount">
+        <span>交易金额</span>
+        <strong>¥{reportData.amount}</strong>
+        <div>
+          <em>{reportData.transactionCount} 笔交易</em>
+          <em>客单 ¥{reportData.avgTicket}</em>
+        </div>
+      </section>
       <div className="tabs" data-testid="report-period-tabs">
         {reportPeriods.map((period) => (
           <button
